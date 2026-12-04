@@ -1,0 +1,17 @@
+# 本地配置与数据
+config.toml
+
+# 语音模型（500MB，首次运行自动下载）
+app/models/
+
+# 用户代码与练习
+我的代码/
+
+# Python 缓存
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 工具缓存
+.uv-cache/

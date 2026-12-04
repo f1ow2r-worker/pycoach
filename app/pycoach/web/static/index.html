@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PyCoach · python学习</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b9dff'/%3E%3Cpath d='M9 11l5 5-5 5M17 21h7' stroke='%230b1220' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">&gt;_</span>
+      <span class="brand-name">PyCoach</span>
+      <span class="brand-sub">python学习 · ai版</span>
+    </div>
+
+    <nav class="modes" id="modes">
+      <button class="mode-btn active" data-mode="learn">教学模式</button>
+      <button class="mode-btn" data-mode="project">项目库</button>
+      <button class="mode-btn" data-mode="free">自由编程</button>
+    </nav>
+
+    <div class="file-chip" title="当前文件">
+      <span class="dot" id="save-dot"></span>
+      <span id="file-name">未选择文件</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btn-voice" title="语音提问：点一下开始说话">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
+        </svg>
+      </button>
+      <button class="btn btn-ghost" id="btn-ai" title="让 AI 看看当前代码">问 AI</button>
+      <button class="btn btn-ghost" id="btn-stop" hidden>停止</button>
+      <button class="btn btn-primary" id="btn-run">运行 <kbd>Ctrl</kbd><kbd>↵</kbd></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span id="sidebar-title">课程</span>
+        <button class="icon-btn" id="btn-new" title="新建文件">＋</button>
+      </div>
+      <div class="sidebar-body" id="sidebar-body"></div>
+      <div class="sidebar-foot">
+        <button id="btn-glossary">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-1px;margin-right:5px">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+          </svg>场景词典 —— 什么时候该用什么
+        </button>
+      </div>
+    </aside>
+
+    <section class="editor-pane">
+      <div class="lesson-bar" id="lesson-bar" hidden></div>
+      <div id="editor"></div>
+    </section>
+
+    <aside class="ai-pane">
+      <div class="ai-head">
+        <span>AI 助教</span>
+        <div class="ai-head-actions">
+          <span class="badge" id="ai-badge">检查中…</span>
+          <button class="icon-btn" id="btn-settings" title="设置 API key">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="ai-body" id="ai-body">
+        <div class="ai-empty" id="ai-empty">
+          <div class="pulse-orb"></div>
+          <h3>我在看你屏幕上这段代码</h3>
+          <div>你问我，我就回答。回答里提到的代码可以点，直接跳到那一行；建议的改动你点「应用」才会生效。</div>
+          <ul>
+            <li>这段在干嘛？</li>
+            <li>为什么报这个错？</li>
+            <li>我想做 X，该用什么？</li>
+          </ul>
+        </div>
+        <div id="ai-messages"></div>
+      </div>
+      <div class="ai-usage" id="ai-usage" style="display:none"></div>
+      <div class="ai-input">
+        <button class="mic-btn" id="btn-mic" title="点一下开始说话，再点一下结束">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
+          </svg>
+        </button>
+        <textarea id="ai-text" placeholder="问我任何事…"></textarea>
+        <button id="btn-send">发送</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer class="output">
+    <div class="output-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="result">结果</button>
+        <button class="tab" data-tab="raw">原始报错</button>
+      </div>
+      <div class="output-meta" id="output-meta"></div>
+      <button class="icon-btn" id="btn-clear" title="清空">✕</button>
+    </div>
+    <div class="output-body" id="output-body">
+      <div id="diag"></div>
+      <pre id="out-stdout"></pre>
+      <pre id="out-stderr" hidden></pre>
+    </div>
+    <div class="stdin-row" id="stdin-row">
+      <label>输入</label>
+      <input id="stdin" placeholder="程序问你话的时候，在这里打字，按回车送进去" />
+      <span class="stdin-tip">回车发送</span>
+    </div>
+  </footer>
+
+  <div class="resizer rz-v" id="rz-sidebar" title="拖动调整宽度，双击复位"></div>
+  <div class="resizer rz-v" id="rz-ai" title="拖动调整 AI 面板宽度，双击复位"></div>
+  <div class="resizer rz-h" id="rz-output" title="拖动调整输出区高度，双击复位"></div>
+
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/vendor/monaco/vs/loader.js"></script>
+<script>
+  require.config({ paths: { vs: '/vendor/monaco/vs' } });
+  require(['vs/editor/editor.main'], function (monaco) {
+    window.__pycoachBoot(monaco);
+  });
+</script>
+</body>
+</html>
